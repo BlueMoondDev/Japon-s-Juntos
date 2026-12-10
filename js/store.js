@@ -1,7 +1,7 @@
 // Supabase: autenticación y perfiles sincronizados entre dispositivos.
 // Configura SUPABASE_URL y SUPABASE_ANON_KEY en este archivo.
-const SUPABASE_URL='https://TU-PROYECTO.supabase.co';
-const SUPABASE_ANON_KEY='TU_CLAVE_PUBLICA_SUPABASE';
+const SUPABASE_URL='https://vkwgzodkkvfprwybysjd.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_aDJPCFihK1YGNK-1MGrRRg_HAlw-3vN';
 const sbReady=()=>!!window.supabase&&SUPABASE_URL.startsWith('https://')&&!SUPABASE_URL.includes('TU-PROYECTO')&&!SUPABASE_ANON_KEY.includes('TU_CLAVE');
 const sb=sbReady()?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 let dbc=null;

@@ -7,8 +7,8 @@ Esta versión sustituye el guardado de perfiles con Cloudflare Worker/GitHub por
 1. Crea un proyecto en https://supabase.com/.
 2. En **SQL Editor**, crea una consulta nueva, pega el contenido de `supabase_setup.sql` y ejecútala.
 3. En **Authentication → Providers → Email**, desactiva **Confirm email**. Esta aplicación usa un correo interno generado a partir del nombre de usuario (`nombre@japones-juntos.app`); no envía correos reales.
-4. En **Project Settings → API** copia la **Project URL** y la clave **anon/public** (o Publishable key). Nunca uses `service_role` en la web.
-5. En `js/store.js`, sustituye `SUPABASE_URL` y `SUPABASE_ANON_KEY` por esos valores.
+4. En **Project Settings → API** copia la **Project URL** y la clave **Publishable key**. Nunca uses `service_role` en la web.
+5. La URL y la Publishable key de tu proyecto ya están configuradas en `js/store.js`.
 6. Sube el contenido de esta carpeta a GitHub Pages.
 
 ## Crear las cuentas iniciales
