@@ -11,7 +11,7 @@ function parseBlock(txt){
   return{title,items}}
 start('hoy',async me=>{
   const{words}=await api('words'),L=new Set((await api('learned')).ids),w=words[0],t=me.role==='teacher',auto=(await api('autopub')).on;
-  return `<h1>Palabra del día</h1>`+(w?card(w,L):`<div class="box"><p>Todavía no hay ninguna palabra. ${t?'Añade la primera aquí abajo.':'Pronto aparecerá la primera.'}</p></div>`)+
+  return `<h1>Palabras del día</h1><p class="hint">Aquí puedes aprender todas las palabras publicadas, incluidas las de días anteriores.</p>`+(words.length?words.map(x=>card(x,L,me.role==='teacher')).join(''):`<div class="box"><p>Todavía no hay ninguna palabra. ${t?'Añade la primera aquí abajo.':'Pronto aparecerá la primera.'}</p></div>`)+
   (t?`<details class="box" ${w?'':'open'}><summary>Añadir palabra del día</summary><form id="wf">
   <label>Título o día (opcional)<input name="title" placeholder="DIA 1: SALUDOS SEGÚN LA HORA"></label>
   <details class="wpaste"><summary>Pegar lista rápida (opcional)</summary><p class="hint">Pega un bloque con el formato: <code>🌆 こんにちは = Kon'nichiwa = Buenas tardes</code></p><textarea id="wpaste" placeholder="DIA 1: SALUDOS SEGÚN LA HORA&#10;🌆 こんにちは = Kon'nichiwa = Buenas tardes&#10;🌅 おはよう = Ohayō = Buenos dias"></textarea><button type="button" class="sec" data-parse>Rellenar desde texto</button></details>
@@ -21,7 +21,7 @@ start('hoy',async me=>{
   <details><summary>Nota o ejemplo (opcional)</summary><label>Cómo se escribe / truco<textarea name="writing"></textarea></label><label>Frase de ejemplo<input name="example" lang="ja"></label></details>
   <label><input type="checkbox" name="forum" checked>Publicar también en el foro automáticamente</label>
   <button class="pri">Añadir palabra</button></form>
-  <p class="hint">${auto?'La palabra se publica sola en la web.':'La palabra se guarda en este navegador. Descarga el archivo y súbelo a la carpeta data/ del repositorio para publicarla.'}</p>${auto?'':'<button class="sec" data-dl="words">Descargar words.json</button>'}</details>`:'');
+  <p class="hint">${auto?'La palabra se publica sola en la web.':'Las palabras se guardan en la base de datos de Supabase y estarán disponibles en todos tus dispositivos.'}</p>${auto?'':'<button class="sec" data-dl="words">Descargar words.json</button>'}</details>`:'');
 },(v,redo)=>{
   v.addEventListener('click',async e=>{try{
     const b=e.target.closest('button');if(!b)return;
@@ -31,8 +31,9 @@ start('hoy',async me=>{
     if(b.dataset.parse!==undefined){const p=parseBlock($('#wpaste')?.value);if(!p.items.length&&!p.title)return toast('Pega primero líneas con formato palabra = teclado = traducción');if(p.title)$('#wf [name=title]').value=p.title;if(p.items.length)$('#wrows').innerHTML=p.items.map(rowHtml).join('');toast('Lista cargada, revísala y pulsa Añadir palabra');return}
     await onCard(e,redo)}catch(er){toast(er.message)}});
   v.addEventListener('submit',async e=>{e.preventDefault();try{
-    const f=e.target,items=[...f.querySelectorAll('#wrows .wedit')].map(r=>({emoji:r.querySelector('.eem').value,jp:r.querySelector('.ejp').value,romaji:r.querySelector('.erom').value,meaning:r.querySelector('.emean').value}));
+    const f=e.target;if(f.matches('[data-word-edit-form]'))return await saveWordEdit(f,redo);
+    const items=[...f.querySelectorAll('#wrows .wedit')].map(r=>({emoji:r.querySelector('.eem').value,jp:r.querySelector('.ejp').value,romaji:r.querySelector('.erom').value,meaning:r.querySelector('.emean').value}));
     const r=await api('words','POST',{title:f.title.value,items,writing:f.writing.value,example:f.example.value,forum:f.forum.checked});
     const fb=r.forum?' y añadida al foro':'';
-    toast(r.published?`Palabra publicada${fb}. Tu pareja la verá en unos segundos`:r.error?r.error+` La palabra queda guardada en este navegador${fb}`:`Palabra guardada en este navegador${fb}`);dbc=null;redo()}catch(er){toast(er.message)}});
+    toast(`Palabra guardada en Supabase${fb}. Ya está disponible en los demás dispositivos.`);dbc=null;redo()}catch(er){toast(er.message)}});
 });

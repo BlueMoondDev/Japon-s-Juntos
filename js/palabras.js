@@ -40,17 +40,17 @@ function initPrac(){
   inp.addEventListener('compositionstart',()=>{comp=true});
   inp.addEventListener('compositionend',()=>{comp=false;pr.val=inp.value;checkPrac(false)});
   inp.addEventListener('input',e=>{pr.val=inp.value;if(!comp&&!e.isComposing)checkPrac(false)})}
-start('palabras',async()=>{
+start('palabras',async me=>{
   const{words}=await api('words'),L=new Set((await api('learned')).ids),id=+location.hash.slice(1);
   if(id){const w=words.find(x=>x.id===id);curWord=w||null;if(w&&pr.wid!==w.id)pr={wid:w.id,idx:0,hint:false,showAns:false,done:new Set(),val:'',ok:null,msg:''};
-    return `<a class="btn" href="#">← Volver a la lista</a>`+(w?card(w,L)+pracHtml():'')}
+    return `<a class="btn" href="#">← Volver a la lista</a>`+(w?card(w,L,me.role==='teacher')+pracHtml():'')}
   curWord=null;const A=words.filter(w=>f==='todas'||(f==='aprendidas')===L.has(w.id));
   return `<h1>Palabras</h1><p class="hint">Has aprendido ${L.size} de ${words.length}.</p><div class="chips">${[['todas','Todas'],['aprendidas','Aprendidas'],['pendientes','Por aprender']].map(([k,n])=>`<button data-f="${k}" aria-pressed="${k===f}">${n}</button>`).join('')}</div>
   <div class="list">${A.map(w=>{const it=wordItems(w),lbl=w.title?`<b>${esc(w.title)}</b> <span class="hint">(${it.map(x=>esc(x.jp)).join(', ')})</span>`:`<b lang="ja">${esc(it[0]?.jp||'')}</b> · ${esc(it[0]?.meaning||'')}`;return `<a class="item" href="#${w.id}"><span>${lbl}</span><span>${L.has(w.id)?'✓':''}</span></a>`}).join('')||'<p>No hay palabras en este grupo.</p>'}</div>`;
 },(v,redo)=>{
   initPrac();v.addEventListener('rendered',initPrac);
   addEventListener('hashchange',async()=>{await redo();anim(v)});
-  v.addEventListener('submit',e=>{if(e.target.id!=='pfrm')return;e.preventDefault();const{it}=curPrItem();
+  v.addEventListener('submit',async e=>{if(e.target.matches('[data-word-edit-form]')){e.preventDefault();try{await saveWordEdit(e.target,redo)}catch(er){toast(er.message)}return}if(e.target.id!=='pfrm')return;e.preventDefault();const{it}=curPrItem();
     if(pr.ok&&it.length>1)return goPracItem((pr.idx+1)%it.length);
     pr.val=$('#pinput')?.value||'';checkPrac(true)});
   v.addEventListener('click',async e=>{

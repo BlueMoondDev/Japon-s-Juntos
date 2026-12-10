@@ -75,3 +75,10 @@ html[data-mov=si] .login{animation:entra .3s ease both}
 @media(prefers-reduced-motion:reduce){#v{opacity:1}#v.entra,.login{animation:none!important}}
 html[data-mov=no] #v{opacity:1}
 html[data-mov=no] *{animation:none!important;transition:none!important}
+
+/* Herramientas de administración de publicaciones de palabras */
+.word-manage{margin-top:1rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:.8rem;background:var(--card)}
+.word-manage>summary{cursor:pointer;font-weight:650;color:var(--acc)}
+.word-manage form{display:grid;gap:.65rem;margin-top:.8rem}
+.word-manage .row{display:flex;flex-wrap:wrap;gap:.5rem}
+.word-manage [data-word-delete]{border-color:#b94a48;color:#b94a48}

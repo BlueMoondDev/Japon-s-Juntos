@@ -30,3 +30,16 @@ Los avatares, banners y el fondo personalizado se guardan como imágenes comprim
 ## Seguridad
 
 La clave `anon/public` está diseñada para estar en el frontend. La seguridad depende de las políticas RLS incluidas en `supabase_setup.sql`: todos los usuarios autenticados pueden consultar perfiles, pero cada cuenta solo puede modificar su propia fila. No pongas nunca la clave `service_role` en `js/store.js`.
+
+
+## Actualización: palabras y progreso sincronizados
+
+Esta versión añade las tablas `words` y `learned_words`. Después de subir esta actualización, vuelve a ejecutar el archivo completo `supabase_setup.sql` desde Supabase → SQL Editor → New query. Es seguro volver a ejecutarlo: crea las tablas si no existen y actualiza las políticas. Las palabras que estuvieran guardadas en `localStorage` del navegador del docente se migrarán a Supabase al abrir la web con esa cuenta; también se migrará el progreso de aprendizaje local de cada cuenta cuando entre.
+
+Las páginas Hoy y Palabras muestran ahora todas las publicaciones, no solo la más reciente. El botón «Copiar mensaje completo» incluye el título, todas las líneas, la nota de escritura y el ejemplo.
+
+## Gestión de publicaciones
+
+La cuenta docente (`arrow8b`) puede abrir «Editar o eliminar esta publicación» debajo de cada publicación, tanto en Hoy como al abrir una palabra en Palabras. Los cambios se guardan directamente en `public.words` de Supabase; eliminar una publicación la elimina para todos los usuarios. No hace falta ejecutar SQL adicional: las políticas de UPDATE y DELETE de `words` ya están incluidas en este archivo.
+
+La importación del antiguo `data/words.json` se marca una sola vez en `profiles.preferences` (`jj_legacy_words_migrated`) para evitar que una palabra borrada vuelva a importarse al entrar desde otro navegador.

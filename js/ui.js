@@ -1,6 +1,7 @@
 // Utilidades comunes: tema, cabecera, tarjeta de palabra y arranque de cada página.
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function copyText(value){const text=String(value??'');try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text)}else{const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw new Error('No se pudo copiar')}toast('Texto completo copiado')}catch{toast('No se pudo copiar. Mantén pulsado el texto para copiarlo manualmente')}}
 const toast=m=>{let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,5000)};
 const say=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';speechSynthesis.cancel();speechSynthesis.speak(u)}catch{toast('Tu navegador no puede leer en voz alta')}};
 const av=(u,c='av')=>u?`<img class="${c}" src="${u}" alt="">`:`<div class="${c} ph"></div>`;
@@ -36,14 +37,34 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href$=".html"]
   e.preventDefault();const dir=to>from?1:-1;try{sessionStorage.dir=dir}catch{}document.documentElement.style.setProperty('--dx',dir);
   v.classList.remove('entra');v.classList.add('saliendo');setTimeout(()=>{location.href=a.href},170)});
 addEventListener('pageshow',e=>{const v=$('#v');if(v&&e.persisted){document.documentElement.style.setProperty('--dx',0);v.classList.remove('saliendo');v.classList.add('entra')}});
-const card=(w,L)=>{const it=wordItems(w),allSay=it.map(x=>x.jp).filter(Boolean).join('、');
+const wordEditRow=(x={})=>`<div class="wedit word-edit-row"><input class="eem" value="${esc(x.emoji||'')}" placeholder="🌆" maxlength="8" aria-label="Emoji"><input class="ejp" lang="ja" value="${esc(x.jp||'')}" placeholder="こんにちは" required aria-label="Japonés o kanji"><input class="erom" value="${esc(x.romaji||'')}" placeholder="Kon'nichiwa" aria-label="Cómo se escribe con teclado normal"><input class="emean" value="${esc(x.meaning||'')}" placeholder="Buenas tardes" required aria-label="Traducción"><button type="button" class="sec" data-remove-word-row aria-label="Quitar línea">✕</button></div>`;
+const card=(w,L,canManage=false)=>{const it=wordItems(w),allSay=it.map(x=>x.jp).filter(Boolean).join('、');
   const body=it.length===1
     ?`<div class="grid" lang="ja">${it[0].emoji?`<span class="wem-lg">${esc(it[0].emoji)}</span> `:''}${esc(it[0].jp)}</div>
       <p class="read">${it[0].romaji?`<span>${esc(it[0].romaji)}</span> <span class="wsep">=</span> `:''}<b>${esc(it[0].meaning)}</b></p>`
     :`<div class="wlist">${it.map(x=>`<div class="wrow">${x.emoji?`<span class="wem">${esc(x.emoji)}</span>`:''}<span class="wtxt"><b class="wjp" lang="ja">${esc(x.jp)}</b>${x.romaji?` <span class="wsep">=</span> <span class="wrom">${esc(x.romaji)}</span>`:''}${x.meaning?` <span class="wsep">=</span> <span class="wmean">${esc(x.meaning)}</span>`:''}</span><button class="sec say1" data-say="${esc(x.jp)}" aria-label="Escuchar ${esc(x.jp)}">🔊</button></div>`).join('')}</div>`;
-  return `<article class="word">${w.title?`<h2 class="wtitle">${esc(w.title)}</h2>`:''}${body}
-<div class="row"><button class="sec" data-say="${esc(allSay)}">${it.length>1?'Escuchar todo':'Escuchar'}</button><button class="${L.has(w.id)?'ok':'pri'}" data-learn="${w.id}">${L.has(w.id)?'Aprendida ✓':'Marcar como aprendida'}</button></div>
-${w.writing?`<section><h3>Cómo se escribe</h3><p>${esc(w.writing)}</p></section>`:''}${w.example?`<section><h3>Ejemplo</h3><p lang="ja">${esc(w.example)}</p></section>`:''}<p class="hint">${esc(w.day)}</p></article>`};
+  const admin=canManage?`<details class="box word-manage"><summary>Editar o eliminar esta publicación</summary><form data-word-edit-form data-word-id="${Number(w.id)}">
+    <label>Título<input name="title" maxlength="150" value="${esc(w.title||'')}"></label>
+    <div class="wedit-head"><span>Emoji</span><span>Japonés / Kanji</span><span>Teclado normal</span><span>Traducción</span><span></span></div>
+    <div data-word-edit-rows>${it.map(wordEditRow).join('')}</div>
+    <div class="row"><button type="button" class="sec" data-add-word-row>+ Añadir línea</button></div>
+    <label>Cómo se escribe / truco<textarea name="writing">${esc(w.writing||'')}</textarea></label>
+    <label>Frase de ejemplo<input name="example" lang="ja" value="${esc(w.example||'')}"></label>
+    <label><input type="checkbox" name="forum" ${w.forum!==false?'checked':''}> Mostrar también en el foro</label>
+    <div class="row"><button class="pri" type="submit">Guardar cambios</button><button class="sec" type="button" data-word-delete="${Number(w.id)}">Eliminar publicación</button></div>
+  </form></details>`:'';
+  return `<article class="word" data-word-card="${Number(w.id)}">${w.title?`<h2 class="wtitle">${esc(w.title)}</h2>`:''}${body}
+<div class="row"><button class="sec" data-say="${esc(allSay)}">${it.length>1?'Escuchar todo':'Escuchar'}</button><button class="sec" data-copy-full="${encodeURIComponent(formatWordPost(w))}">Copiar mensaje completo</button><button class="${L.has(w.id)?'ok':'pri'}" data-learn="${w.id}">${L.has(w.id)?'Aprendida ✓':'Marcar como aprendida'}</button></div>
+${w.writing?`<section><h3>Cómo se escribe</h3><p>${esc(w.writing)}</p></section>`:''}${w.example?`<section><h3>Ejemplo</h3><p lang="ja">${esc(w.example)}</p></section>`:''}<p class="hint">${esc(w.day||'')}</p>${admin}</article>`};
+async function saveWordEdit(form,redo){
+  const items=[...form.querySelectorAll('[data-word-edit-rows] .word-edit-row')].map(r=>({emoji:r.querySelector('.eem').value,jp:r.querySelector('.ejp').value,romaji:r.querySelector('.erom').value,meaning:r.querySelector('.emean').value}));
+  await api('words','PATCH',{id:form.dataset.wordId,title:form.elements.title.value,items,writing:form.elements.writing.value,example:form.elements.example.value,forum:form.elements.forum.checked});
+  toast('Publicación actualizada en Supabase.');await redo();
+}
 async function onCard(e,redo){const b=e.target.closest('button');if(!b)return;
   if(b.dataset.say!==undefined)return say(b.dataset.say);
+  if(b.dataset.copyFull!==undefined)return copyText(decodeURIComponent(b.dataset.copyFull));
+  if(b.hasAttribute('data-add-word-row')){b.closest('form').querySelector('[data-word-edit-rows]').insertAdjacentHTML('beforeend',wordEditRow());return}
+  if(b.hasAttribute('data-remove-word-row')){const rows=b.closest('[data-word-edit-rows]'),row=b.closest('.word-edit-row');if(rows.querySelectorAll('.word-edit-row').length>1)row.remove();else row.querySelectorAll('input').forEach(x=>x.value='');return}
+  if(b.dataset.wordDelete!==undefined){if(!confirm('¿Eliminar esta publicación para todos los usuarios? Esta acción no se puede deshacer.'))return;await api('words','DELETE',{id:b.dataset.wordDelete});toast('Publicación eliminada de Supabase.');return redo()}
   if(b.dataset.learn){const id=+b.dataset.learn,on=!(await api('learned')).ids.includes(id);await api('learned','POST',{id,on});redo()}}
