@@ -43,3 +43,16 @@ Las páginas Hoy y Palabras muestran ahora todas las publicaciones, no solo la m
 La cuenta docente (`arrow8b`) puede abrir «Editar o eliminar esta publicación» debajo de cada publicación, tanto en Hoy como al abrir una palabra en Palabras. Los cambios se guardan directamente en `public.words` de Supabase; eliminar una publicación la elimina para todos los usuarios. No hace falta ejecutar SQL adicional: las políticas de UPDATE y DELETE de `words` ya están incluidas en este archivo.
 
 La importación del antiguo `data/words.json` se marca una sola vez en `profiles.preferences` (`jj_legacy_words_migrated`) para evitar que una palabra borrada vuelva a importarse al entrar desde otro navegador.
+
+## Actualización: comunidad, foros y cuentos
+
+Esta versión añade foros comunitarios, publicaciones con imágenes y una biblioteca de cuentos tradicionales japoneses. Para activar las tablas y políticas, vuelve a ejecutar el archivo completo `supabase_setup.sql` en SQL Editor.
+
+- Cualquier usuario autenticado puede crear un foro y eliminar únicamente los foros que haya creado.
+- La cuenta con rol `master` puede eliminar cualquier foro.
+- Cualquier usuario autenticado puede publicar texto e imágenes en los foros. Las imágenes se guardan en el bucket público `jj-media` (máximo 5 MB).
+- Solo `master` puede publicar o eliminar cuentos; todos los usuarios pueden leerlos.
+- El SQL convierte el perfil existente `arrow8b` de `teacher` a `master`. La cuenta `iris_luna` mantiene el rol `student`.
+- La cabecera muestra ahora el avatar junto al nombre de perfil.
+
+No borres las tablas existentes ni el proyecto Supabase. Ejecuta el SQL de actualización sobre el proyecto actual para conservar perfiles y progreso.
