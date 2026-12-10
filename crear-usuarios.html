@@ -1,0 +1,15 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crear usuarios</title><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/temas.css"></head>
+<body><main><h1>Crear usuarios</h1><p>Se hace en tu ordenador: nada se envía a ningún sitio. Genera <b>users.json</b>; súbelo a la carpeta <b>data/</b> del repositorio (Add file → Upload files) sustituyendo el anterior.</p>
+<form id="f"><div class="box"><h2>Quien añade la palabra del día</h2><label>Usuario<input name="n1" required pattern="[a-z0-9_]{3,20}"></label><label>Contraseña (mínimo 8)<input name="p1" type="password" minlength="8" required></label></div>
+<div class="box"><h2>La otra persona</h2><label>Usuario<input name="n2" required pattern="[a-z0-9_]{3,20}"></label><label>Contraseña (mínimo 8)<input name="p2" type="password" minlength="8" required></label></div>
+<button class="pri">Descargar users.json</button><p id="m" role="status"></p></form>
+<p class="hint">Usuarios: 3 a 20 letras minúsculas, números o _. Usad contraseñas largas: el archivo es público y guarda solo versiones cifradas.</p></main>
+<script>
+const unb=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+async function ph(pass,salt){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']);return [...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb(salt),iterations:200000,hash:'SHA-256'},m,256))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+ if(d.n1===d.n2){m.textContent='Los usuarios tienen que ser distintos';return}
+ m.textContent='Creando…';const us=[];
+ for(const [n,p,role] of [[d.n1,d.p1,'teacher'],[d.n2,d.p2,'student']]){const salt=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));us.push({name:n,role,salt,hash:await ph(p,salt)})}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({users:us},null,1)],{type:'application/json'}));a.download='users.json';a.click();m.textContent='Listo: sube users.json a la carpeta data/'};
+</script></body></html>

@@ -1,0 +1,17 @@
+/* Paletas. Para crear una nueva, copia un bloque y cambia los colores; luego añádela en js/ui.js (TEMAS). */
+:root,html[data-tema=indigo]{--bg:#E9EEF3;--card:#fff;--ink:#1D2A39;--mute:#556677;--acc:#2C5A87;--on-acc:#fff;--acc2:#DCE8F3;--line:#C9D5E1;--ok:#2B7A5F;--mark:#FFF0B3;--wave:#2C5A8722}
+html[data-tema=sakura]{--bg:#F9ECEF;--card:#fff;--ink:#3A2630;--mute:#7A5B66;--acc:#B03A62;--on-acc:#fff;--acc2:#F6D9E1;--line:#E8C7D2;--ok:#2B7A5F;--mark:#FFE3C2;--wave:#B03A6222}
+html[data-tema=matcha]{--bg:#EBF1E6;--card:#fff;--ink:#25311F;--mute:#5A6B50;--acc:#4A7530;--on-acc:#fff;--acc2:#DCE9D0;--line:#C5D6B8;--ok:#2B7A5F;--mark:#F7F0B0;--wave:#4A753022}
+html[data-tema=yoru]{--bg:#141A24;--card:#1D2634;--ink:#E8EDF4;--mute:#9AA9BC;--acc:#7FB2E8;--on-acc:#10161F;--acc2:#263650;--line:#34445C;--ok:#3FA37D;--mark:#4A4320;--wave:#7FB2E826}
+html[data-tema=sumi]{--bg:#fff;--card:#fff;--ink:#000;--mute:#333;--acc:#000;--on-acc:#fff;--acc2:#EEE;--line:#000;--ok:#006B3C;--mark:#FFEB3B;--wave:transparent}
+html[data-tema=yoru] .word section{background:#4A4320;color:#F3E9B8}html[data-tema=yoru] .word section h3{color:#F0C95A}
+/* Diseños de fondo (variables --p-nombre). Para añadir uno nuevo, define --p-nombre aquí y añádelo a FONDOS en js/ui.js. */
+:root{
+ --p-olas:radial-gradient(circle at 50% 100%,transparent 0 28%,var(--wave) 29% 33%,transparent 34% 48%,var(--wave) 49% 53%,transparent 54% 68%,var(--wave) 69% 73%,transparent 74%) 0 0/64px 32px,radial-gradient(circle at 50% 100%,transparent 0 28%,var(--wave) 29% 33%,transparent 34% 48%,var(--wave) 49% 53%,transparent 54% 68%,var(--wave) 69% 73%,transparent 74%) 32px 16px/64px 32px;
+ --p-shoji:linear-gradient(var(--wave) 2px,transparent 2px) 0 0/48px 36px,linear-gradient(90deg,var(--wave) 2px,transparent 2px) 0 0/48px 36px,linear-gradient(var(--wave) 1px,transparent 1px) 0 0/24px 18px;
+ --p-puntos:radial-gradient(circle,var(--wave) 3px,transparent 3.5px) 0 0/26px 26px,radial-gradient(circle,var(--wave) 2px,transparent 2.5px) 13px 13px/26px 26px;
+ --p-bambu:linear-gradient(90deg,transparent 0 16px,var(--wave) 16px 20px,transparent 20px 52px,var(--wave) 52px 55px,transparent 55px) 0 0/72px 72px,radial-gradient(ellipse 7px 2px at 18px 24px,var(--wave) 80%,transparent 100%) 0 0/72px 72px,radial-gradient(ellipse 6px 2px at 53.5px 56px,var(--wave) 80%,transparent 100%) 0 0/72px 72px,radial-gradient(ellipse 9px 2.5px at 28px 18px,var(--wave) 75%,transparent 100%) 0 0/72px 72px,radial-gradient(ellipse 8px 2.5px at 44px 50px,var(--wave) 75%,transparent 100%) 0 0/72px 72px;
+}
+html:not([data-fondo=liso]) body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:var(--fo,1);background:var(--patron,none)}
+html[data-fondo=imagen] body::before{background:var(--img) center/cover no-repeat}
+.fp[data-f=imagen]{background:var(--img) center/cover no-repeat var(--bg)}
