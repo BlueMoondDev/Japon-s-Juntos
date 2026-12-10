@@ -8,9 +8,9 @@ const FONDOS=[['olas','Olas'],['shoji','Shoji'],['puntos','Puntos'],['bambu','Ba
 const anim=v=>{document.documentElement.style.setProperty('--dx',0);v.classList.remove('entra');void v.offsetWidth;v.classList.add('entra')};
 const TEMAS=[['indigo','Índigo','#2C5A87'],['sakura','Sakura','#B03A62'],['matcha','Matcha','#4A7530'],['yoru','Noche','#7FB2E8'],['sumi','Tinta (contraste alto)','#000000']];
 function getTema(){const u=cur();if(!u)return{};if(!localStorage['tema_'+u]&&localStorage.tema){localStorage['tema_'+u]=localStorage.tema;delete localStorage.tema}return jget('tema_'+u)||{}}
-function setTema(t){const u=cur();if(u)jset('tema_'+u,t)}
+function setTema(t){const u=cur();if(u){jset('tema_'+u,t);if(typeof syncAppearance==='function')syncAppearance()}}
 function getFondoImg(){const u=cur();if(!u)return'';if(!localStorage['fondo_img_'+u]&&localStorage.fondo_img){localStorage['fondo_img_'+u]=localStorage.fondo_img;delete localStorage.fondo_img}return localStorage['fondo_img_'+u]||''}
-function setFondoImg(d){const u=cur();if(!u)return;if(d)localStorage['fondo_img_'+u]=d;else delete localStorage['fondo_img_'+u]}
+function setFondoImg(d){const u=cur();if(!u)return;if(d)localStorage['fondo_img_'+u]=d;else delete localStorage['fondo_img_'+u];if(typeof syncAppearance==='function')syncAppearance()}
 function aplicarTema(){const t=getTema(),h=document.documentElement,d=h.dataset,s=h.style;
   d.tema=t.paleta||'indigo';d.fuente=t.fuente||'sans';d.tam=t.tam||'m';d.cuad=t.cuad===false?'no':'si';const fd=t.fondo||(t.ola===false?'liso':'olas'),img=getFondoImg();d.fondo=fd==='imagen'&&!img?'olas':fd;s.setProperty('--fo',t.fo??1);if(img)s.setProperty('--img',`url("${img}")`);else s.removeProperty('--img');if(d.fondo!=='liso'&&d.fondo!=='imagen')s.setProperty('--patron',`var(--p-${d.fondo})`);else s.removeProperty('--patron');d.mov=t.mov?'no':'si';
   if(t.acc){const n=parseInt(t.acc.slice(1),16),l=((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)/255;s.setProperty('--acc',t.acc);s.setProperty('--on-acc',l>.6?'#111':'#fff');s.setProperty('--acc2','color-mix(in srgb,'+t.acc+' 18%,var(--card))');s.setProperty('--wave','color-mix(in srgb,'+t.acc+' 16%,transparent)')}
@@ -25,6 +25,7 @@ async function start(page,render,bind){
   const v=$('#v');let me;
   try{me=(await api('me')).me}catch(e){v.innerHTML=`<div class="box"><p>${esc(e.message)}</p></div>`;v.className='entra';return}
   if(!me)return location.replace('index.html');
+  aplicarTema();
   localStorage['nombre_'+me.user]=me.display;$('.who').textContent=me.display;
   const redo=async()=>{try{v.innerHTML=await render(me);v.dispatchEvent(new Event('rendered'))}catch(e){v.innerHTML=`<div class="box"><p>${esc(e.message)}</p></div>`}};
   await redo();v.className='entra';bind&&bind(v,redo,me)}

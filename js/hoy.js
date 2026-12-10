@@ -21,7 +21,7 @@ start('hoy',async me=>{
   <details><summary>Nota o ejemplo (opcional)</summary><label>Cómo se escribe / truco<textarea name="writing"></textarea></label><label>Frase de ejemplo<input name="example" lang="ja"></label></details>
   <label><input type="checkbox" name="forum" checked>Publicar también en el foro automáticamente</label>
   <button class="pri">Añadir palabra</button></form>
-  <p class="hint">${auto?'La palabra se publica sola en la web.':'La palabra se guarda en este navegador. Activa la publicación automática en <a href="ajustes.html">Ajustes</a> o descarga el archivo y súbelo a la carpeta data/ del repositorio.'}</p>${auto?'':'<button class="sec" data-dl="words">Descargar words.json</button>'}</details>`:'');
+  <p class="hint">${auto?'La palabra se publica sola en la web.':'La palabra se guarda en este navegador. Descarga el archivo y súbelo a la carpeta data/ del repositorio para publicarla.'}</p>${auto?'':'<button class="sec" data-dl="words">Descargar words.json</button>'}</details>`:'');
 },(v,redo)=>{
   v.addEventListener('click',async e=>{try{
     const b=e.target.closest('button');if(!b)return;

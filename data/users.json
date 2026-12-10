@@ -2,15 +2,11 @@
  "users": [
   {
    "name": "arrow8b",
-   "role": "teacher",
-   "salt": "ish80bOnTAirndEGnHqm9Q==",
-   "hash": "0f564e62f63998a994559a214d384fa9ef99652fc0c9898312f4938a67b68ff2"
+   "role": "teacher"
   },
   {
    "name": "iris_luna",
-   "role": "student",
-   "salt": "vF3cJivawLTwu6Y5FinpRw==",
-   "hash": "d0cab8bfc92c1c75e26a33a606c0d5fcaaca9a77f8df4b2e842d73c62e1d44b5"
+   "role": "student"
   }
  ]
 }
