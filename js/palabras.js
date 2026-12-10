@@ -1,15 +1,24 @@
 let f='todas',curWord=null,pr={wid:0,idx:0,hint:false,showAns:false,done:new Set(),val:'',ok:null,msg:''};
-const normJa=s=>String(s||'').normalize('NFC').replace(/[\s\u3000]+/g,'').toLowerCase();
+// Normaliza kana de ancho completo/medio y espacios, pero mantiene la diferencia entre hiragana y katakana.
+const normJa=s=>String(s||'').normalize('NFKC').replace(/[\s\u3000]+/gu,'').trim();
 const curPrItem=()=>{const it=wordItems(curWord);return{it,cur:it[pr.idx]||it[0]||{emoji:'',jp:'',romaji:'',meaning:''}}};
+// Convierte la lectura con macrones a la secuencia que se teclea en Gboard
+// con el teclado japonés QWERTY (romaji). Ej.: Māmā -> maamaa, Arigatō -> arigatou.
+function romajiParaTeclado(reading){
+  return String(reading||'').trim().normalize('NFC').replace(/[ĀāĪīŪūĒēŌō]/g,ch=>({Ā:'AA',ā:'aa',Ī:'II',ī:'ii',Ū:'UU',ū:'uu',Ē:'EE',ē:'ee',Ō:'OU',ō:'ou'}[ch]||ch)).toLowerCase();
+}
 function pracHintText(cur){
-  const p=[];if(pr.hint&&cur.romaji)p.push('Teclado normal: '+cur.romaji);if(pr.showAns)p.push('Japonés: '+cur.jp);
-  return p.length?p.join(' · '):(pr.hint&&!cur.romaji?'Sin romaji guardado; usa «Ver respuesta»':'Escribe la palabra usando tu teclado japonés')}
+  const p=[];
+  if(pr.hint&&cur.romaji)p.push('En Gboard (japonés QWERTY), escribe: '+romajiParaTeclado(cur.romaji));
+  if(pr.showAns)p.push('Respuesta: '+cur.jp);
+  return p.length?p.join(' · '):(pr.hint&&!cur.romaji?'Esta palabra no tiene lectura guardada; usa «Ver respuesta»':'Activa «Ver pista» para ver qué escribir en Gboard');
+}
 function pracHtml(){
   const{it,cur}=curPrItem(),allOk=it.length>1&&pr.done.size===it.length;
   return `<section class="box prac" id="prac"><h2>Practicar escritura</h2>
   ${it.length>1?`<div class="chips" id="pchips" role="group" aria-label="Elige palabra">${it.map((x,i)=>`<button type="button" data-pi="${i}" aria-pressed="${i===pr.idx}">${x.emoji?esc(x.emoji)+' ':''}${esc(x.meaning)}${pr.done.has(i)?' ✓':''}</button>`).join('')}</div>`:''}
   <div class="prac-q" id="pq"><p class="prac-mean">${cur.emoji?`<span>${esc(cur.emoji)}</span> `:''}<b>${esc(cur.meaning)}</b></p><p class="hint" id="phint">${esc(pracHintText(cur))}</p></div>
-  <form id="pfrm" autocomplete="off"><label for="pinput">Escribe en japonés</label><div class="prac-in"><input id="pinput" type="text" lang="ja" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Escribe aquí en japonés…" value="${esc(pr.val)}"><button type="submit" class="pri" id="pbtn">${pr.ok&&it.length>1?'Siguiente →':'Comprobar'}</button></div></form>
+  <form id="pfrm" autocomplete="off"><label for="pinput">Escribe en japonés (con teclado japonés QWERTY)</label><div class="prac-in"><input id="pinput" type="text" lang="ja" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Escribe en romaji o selecciona el kana/kanji sugerido…" value="${esc(pr.val)}"><button type="submit" class="pri" id="pbtn">${pr.ok&&it.length>1?'Siguiente →':'Comprobar'}</button></div><p class="hint prac-explain">Escribe con letras latinas usando Gboard en japonés QWERTY y selecciona la conversión correcta. La app comprueba los caracteres japoneses finales; no reconoce trazos dibujados a mano.</p></form>
   <p id="pstatus" class="prac-st" role="status" data-ok="${pr.ok===null?'':pr.ok?'si':'no'}">${esc(allOk&&pr.ok?`¡Genial! Has escrito todas (${it.length}/${it.length}) ✓`:pr.msg)}</p>
   <div class="row prac-ctl"><button type="button" class="sec" data-say="${esc(cur.jp)}">🔊 Escuchar</button><button type="button" class="sec" data-phint aria-pressed="${pr.hint}">${pr.hint?'Ocultar pista':'Ver pista'}</button><button type="button" class="sec" data-pans aria-pressed="${pr.showAns}">${pr.showAns?'Ocultar respuesta':'Ver respuesta'}</button>${it.length>1?`<button type="button" class="sec" data-pnext>Siguiente →</button>`:`<button type="button" class="sec" data-pretry>Limpiar</button>`}</div></section>`}
 function syncPracUI(){
