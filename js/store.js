@@ -1,6 +1,9 @@
-// Sin servidor, sin cuentas externas, sin tokens. Los usuarios y las palabras publicadas viven en archivos JSON del repositorio (data/).
-// Lo que escribe cada persona se guarda en su navegador y se puede descargar a su archivo (data/users/<usuario>.json) para publicarlo.
-let dbc=null;const IT=200000,TK='tok_pub';
+// Los datos compartidos siguen en archivos JSON de GitHub. Cloudflare Worker actúa únicamente como puente seguro de escritura.
+let dbc=null;const IT=200000,TK='tok_pub',PROFILE_API='https://CONFIGURA-TU-WORKER.workers.dev';
+const profileApiReady=()=>!PROFILE_API.includes('CONFIGURA-TU-WORKER');
+async function profileRequest(path,body,token){if(!profileApiReady())throw new Error('Falta configurar la URL del Cloudflare Worker en js/store.js');
+  const r=await fetch(PROFILE_API+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
+  let j={};try{j=await r.json()}catch{}if(!r.ok)throw new Error(j.error||'No se pudo guardar en GitHub (HTTP '+r.status+')');return j}
 function where(){if(typeof location!=='undefined'&&location.hostname.endsWith('.github.io')){const h=location.hostname,p=location.pathname.split('/')[1]||'';return{o:h.split('.')[0],r:p&&!p.includes('.')?p:h}}return null}
 const autoOn=()=>!!(localStorage[TK]&&where());
 // Publicación automática (opcional): el token se guarda solo en el navegador de quien enseña, nunca en el repositorio
@@ -23,7 +26,7 @@ async function sf(p){dbc??={};if(p in dbc)return dbc[p];
 const dl=(n,o)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download=n;a.click()};
 const shrink=(f,w)=>new Promise(r=>{if(!f||!f.size)return r();const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{URL.revokeObjectURL(u);const k=Math.min(1,w/i.width,w/i.height),c=document.createElement('canvas'),x=c.getContext('2d');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.7))};i.onerror=()=>{URL.revokeObjectURL(u);r()};i.src=u});
 const cur=()=>localStorage.sess||null,users=async()=>(await sf('data/users.json'))?.users||[];
-async function view(u){const us=await users(),st=(await sf(`data/users/${u}.json`))||{},lo=(u===cur()?jget('prof_'+u):jget('seen_'+u))||{},p={...st,...lo};
+async function view(u){const us=await users(),st=(await sf(`data/users/${u}.json`))||{},lo=(u===cur()?jget('prof_'+u):jget('seen_'+u))||{},p=u===cur()?{...lo,...st}:{...st,...lo};
   return{user:u,display:p.display||u,bio:p.bio||'',avatar:p.avatar||'',banner:p.banner||'',role:us.find(x=>x.name===u)?.role==='teacher'?'teacher':'student'}}
 const mergeBy=(...ls)=>[...new Map(ls.flat().map(x=>[x.id,x])).values()];
 const wordItems=w=>Array.isArray(w?.items)&&w.items.length?w.items:[{emoji:w?.emoji||'',jp:w?.jp||'',romaji:[w?.reading,w?.romaji].filter(Boolean).join(' · '),meaning:w?.meaning||''}];
@@ -36,12 +39,12 @@ async function allPosts(){const us=await users(),st=[],del=new Set([...(jget('po
   return mergeBy(st,jget('posts_imp')||[],jget('posts_local')||[],wp).filter(x=>!del.has(x.id)).sort((a,b)=>b.ts<a.ts?-1:1)}
 async function api(r,m='GET',b={}){
   if(r==='me'){const u=cur();if(!u)return{me:null};if(!(await users()).some(x=>x.name===u)){delete localStorage.sess;return{me:null}}return{me:await view(u)}}
-  if(r==='login'){const u=String(b.user||'').trim().toLowerCase(),us=await users();if(!us.length)throw new Error('No encuentro data/users.json');
-    const e=us.find(x=>x.name===u);if(!e||await ph(String(b.pass||''),e.salt)!==e.hash)throw new Error('Usuario o contraseña incorrectos');
-    localStorage.sess=u;return{me:await view(u)}}
-  if(r==='logout'){delete localStorage.sess;dbc=null;return{}}
+  if(r==='login'){const u=String(b.user||'').trim().toLowerCase();const result=await profileRequest('/login',{user:u,pass:String(b.pass||'')});
+    localStorage.sess=u;localStorage.profile_session=result.token;dbc=null;return{me:await view(u)}}
+  if(r==='logout'){delete localStorage.sess;delete localStorage.profile_session;dbc=null;return{}}
   const u=cur();if(!u)throw new Error('Inicia sesión');const mine=await view(u);
-  if(r==='profile'){const p={display:String(b.display||u).trim().slice(0,40)||u,bio:String(b.bio||'').slice(0,300),avatar:b.avatar||mine.avatar,banner:b.banner||mine.banner};jset('prof_'+u,p);return{me:{...mine,...p}}}
+  if(r==='profile'){const p={display:String(b.display||u).trim().slice(0,40)||u,bio:String(b.bio||'').slice(0,300),avatar:b.avatar||mine.avatar,banner:b.banner||mine.banner};
+    const result=await profileRequest('/profile',{profile:p},localStorage.profile_session);localStorage.removeItem('prof_'+u);dbc=null;dbc??={};dbc[`data/users/${u}.json`]=result.file;return{me:await view(u)}}
   if(r==='words'){const all=await allWords();if(m==='GET')return{words:all};
     if(mine.role!=='teacher')throw new Error('Solo quien enseña puede añadir la palabra del día');
     const cl=(s,n=300)=>String(s||'').trim().slice(0,n),raw=Array.isArray(b.items)&&b.items.length?b.items:[{emoji:b.emoji,jp:b.jp,romaji:[b.reading,b.romaji].map(x=>cl(x)).filter(Boolean).join(' · '),meaning:b.meaning}];

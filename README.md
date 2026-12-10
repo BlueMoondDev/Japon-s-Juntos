@@ -28,3 +28,18 @@ Cada uno puede **borrar sus propios mensajes** (botón Borrar). El borrado llega
 
 ## Importante
 Todo lo que hay en `data/` es público. El inicio de sesión es una puerta de cortesía, no seguridad real. Usad contraseñas largas y no pongáis datos personales.
+
+## Sincronización automática de perfiles (Cloudflare Worker + JSON en GitHub)
+Los perfiles se siguen guardando exclusivamente como archivos JSON en `data/users/<usuario>.json`. Cloudflare Worker no almacena perfiles ni usa una base de datos: valida el inicio de sesión y hace de intermediario seguro para crear el commit en GitHub. El token de GitHub permanece como secreto del Worker.
+
+### Configuración (una sola vez)
+1. En Cloudflare, crea un **Worker** nuevo y publica el contenido de `worker.js` (o despliega este proyecto con Wrangler).
+2. En `wrangler.toml`, sustituye `TU_USUARIO_GITHUB`, `TU_REPOSITORIO` y `TU_USUARIO_GITHUB.github.io`. `ALLOWED_ORIGIN` debe ser solo el origen, por ejemplo `https://miusuario.github.io` (sin la ruta del repositorio ni `/` final). Comprueba también que `GITHUB_BRANCH` coincide con la rama que publica Pages.
+3. Crea un Fine-grained Personal Access Token de GitHub limitado a este repositorio, con **Contents: Read and write**. Guárdalo como secreto del Worker, nunca en el repositorio:
+   - `GITHUB_TOKEN`
+   - `SESSION_SECRET` (genera uno aleatorio largo, por ejemplo con `openssl rand -hex 32`).
+4. Configura las variables `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_BRANCH` y `ALLOWED_ORIGIN` en el Worker. Con Wrangler puedes guardar los secretos con `npx wrangler secret put GITHUB_TOKEN` y `npx wrangler secret put SESSION_SECRET`, y publicar con `npx wrangler deploy`.
+5. Copia la URL pública del Worker (por ejemplo `https://japones-juntos-profile-writer.TU_SUBDOMINIO.workers.dev`) y reemplaza en `js/store.js` el valor de `PROFILE_API` por esa URL.
+6. Sube los cambios de la web a GitHub Pages. A partir de entonces, cada inicio de sesión obtiene una sesión firmada y cada guardado de perfil actualiza automáticamente el JSON del usuario.
+
+**Importante:** cada persona debe iniciar sesión en cada dispositivo. El perfil se sincroniza entre dispositivos; los ajustes visuales y otros datos que todavía usan `localStorage` siguen siendo locales. Los archivos de `data/` son públicos porque el repositorio de GitHub Pages es público. No guardes información sensible. El tamaño combinado de avatar y banner está limitado para respetar el límite de escritura de GitHub.
