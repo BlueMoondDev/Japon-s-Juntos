@@ -22,12 +22,12 @@ async function start(page,render,bind){
   let dx=0;try{dx=+sessionStorage.dir||0;sessionStorage.removeItem('dir')}catch{}document.documentElement.style.setProperty('--dx',dx);
   // La cabecera se dibuja al instante (con el nombre guardado) para que no parpadee al cambiar de página
   document.body.dataset.page=page;
-  document.body.innerHTML=`<header><div class="brand"><span class="hanko">日</span><b>日本語 juntos</b><span class="who" id="user-chip">${av(jget('avatar_'+localStorage.sess)||'','who-avatar')}<span>${esc(localStorage['nombre_'+localStorage.sess]||localStorage.sess||'')}</span></span></div><nav aria-label="Secciones">${NAV.map(([k,n])=>`<a href="${k}.html" ${k===page?'aria-current="page"':''}>${n}</a>`).join('')}</nav></header><main id="v"></main>`;
+  document.body.innerHTML=`<header><div class="brand"><span class="hanko">日</span><b>日本語 juntos</b><span class="who">${esc(localStorage['nombre_'+localStorage.sess]||localStorage.sess||'')}</span></div><nav aria-label="Secciones">${NAV.map(([k,n])=>`<a href="${k}.html" ${k===page?'aria-current="page"':''}>${n}</a>`).join('')}</nav></header><main id="v"></main>`;
   const v=$('#v');let me;
   try{me=(await api('me')).me}catch(e){v.innerHTML=`<div class="box"><p>${esc(e.message)}</p></div>`;v.className='entra';return}
   if(!me)return location.replace('index.html');
   aplicarTema();
-  localStorage['nombre_'+me.user]=me.display;localStorage['avatar_'+me.user]=me.avatar||'';const chip=$('#user-chip');if(chip)chip.innerHTML=av(me.avatar,'who-avatar')+`<span>${esc(me.display)}</span>`;
+  localStorage['nombre_'+me.user]=me.display;$('.who').textContent=me.display;
   const redo=async()=>{try{v.innerHTML=await render(me);v.dispatchEvent(new Event('rendered'))}catch(e){v.innerHTML=`<div class="box"><p>${esc(e.message)}</p></div>`}};
   await redo();v.className='entra';bind&&bind(v,redo,me)}
 // Al cambiar de página: el contenido sale deslizándose suavemente y la página nueva entra desde el mismo lado
