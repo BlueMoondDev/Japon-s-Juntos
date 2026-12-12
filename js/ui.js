@@ -16,7 +16,7 @@ function aplicarTema(){const t=getTema(),h=document.documentElement,d=h.dataset,
   d.tema=t.paleta||'indigo';d.fuente=t.fuente||'sans';d.tam=t.tam||'m';d.cuad=t.cuad===false?'no':'si';const fd=t.fondo||(t.ola===false?'liso':'olas'),img=getFondoImg();d.fondo=fd==='imagen'&&!img?'olas':fd;s.setProperty('--fo',t.fo??1);if(img)s.setProperty('--img',`url("${img}")`);else s.removeProperty('--img');if(d.fondo!=='liso'&&d.fondo!=='imagen')s.setProperty('--patron',`var(--p-${d.fondo})`);else s.removeProperty('--patron');d.mov=t.mov?'no':'si';
   if(t.acc){const n=parseInt(t.acc.slice(1),16),l=((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)/255;s.setProperty('--acc',t.acc);s.setProperty('--on-acc',l>.6?'#111':'#fff');s.setProperty('--acc2','color-mix(in srgb,'+t.acc+' 18%,var(--card))');s.setProperty('--wave','color-mix(in srgb,'+t.acc+' 16%,transparent)')}
   else['--acc','--on-acc','--acc2','--wave'].forEach(k=>s.removeProperty(k))}
-const NAV=[['hoy','Hoy'],['palabras','Palabras'],['foro','Foro'],['perfil','Perfil'],['ajustes','Ajustes']];
+const NAV=[['hoy','Hoy'],['palabras','Palabras'],['ejercicios','Ejercicios'],['foro','Foro'],['perfil','Perfil'],['ajustes','Ajustes']];
 async function start(page,render,bind){
   aplicarTema();if(!localStorage.sess)return location.replace('index.html');
   let dx=0;try{dx=+sessionStorage.dir||0;sessionStorage.removeItem('dir')}catch{}document.documentElement.style.setProperty('--dx',dx);

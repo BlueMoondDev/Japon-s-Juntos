@@ -138,3 +138,27 @@ input,textarea,select{min-width:0;font-size:max(1rem,16px)}
   .row>button,.row>.btn{flex-basis:100%}
   .prac-ctl button{flex-basis:100%}
 }
+
+/* Generador de fichas de traducción */
+.exercise-builder{margin:1rem 0}
+.exercise-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.5rem;margin:1rem 0}
+.exercise-day{display:flex;align-items:center;gap:.65rem;padding:.7rem;border:1px solid var(--line);border-radius:.65rem;background:var(--bg);cursor:pointer}
+.exercise-day input,.exercise-option input{width:auto;min-width:auto;margin:0}
+.exercise-day span{display:grid;gap:.15rem}.exercise-day small{color:var(--mute)}
+.exercise-option{display:flex;align-items:center;gap:.55rem;margin:1rem 0}
+.exercise-paper{max-width:850px;margin:1.5rem auto;padding:2rem;background:#fff;color:#171717;border:1px solid #ddd;border-radius:.5rem;box-shadow:0 3px 18px #00000012}
+.exercise-paper-head{border-bottom:2px solid #222;padding-bottom:.8rem;margin-bottom:1.4rem}
+.exercise-paper-head h1{font-size:1.5rem;margin:0 0 .4rem}.exercise-paper h2{font-size:1.35rem}.exercise-paper h3{font-size:1.05rem;margin-top:1.4rem}
+.exercise-questions{padding-left:2rem}.exercise-questions li{padding:.45rem 0;min-height:3.2rem}.exercise-questions li span:first-child{font-weight:700;margin-right:.45rem}.exercise-questions li i{display:block;border-bottom:1px solid #aaa;margin:1.2rem 0 .4rem;min-height:.6rem}
+.exercise-date{font-size:.8rem;color:#666;margin-top:2rem}.exercise-solutions{page-break-before:always;border-top:2px dashed #888;margin-top:2rem;padding-top:1rem}.exercise-solutions li{margin:.5rem 0}
+@media print{
+  @page{size:A4;margin:16mm}
+  body{background:#fff!important;color:#111!important}
+  body>header,#v>h1,#v>.hint,.exercise-builder,.exercise-print-actions,#toast{display:none!important}
+  #v{opacity:1!important;display:block!important}
+  main{padding:0!important;margin:0!important;max-width:none!important}
+  .exercise-paper{display:block!important;max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none}
+  .exercise-paper-head{display:block!important}
+  .exercise-solutions{break-before:page;page-break-before:always}
+}
+@media(max-width:600px){.exercise-paper{padding:1rem;margin:1rem 0}.exercise-paper-head p{font-size:.9rem}.exercise-questions li{min-height:3rem}}

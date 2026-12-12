@@ -30,3 +30,9 @@ Los avatares, banners y el fondo personalizado se guardan como imágenes comprim
 ## Seguridad
 
 La clave `anon/public` está diseñada para estar en el frontend. La seguridad depende de las políticas RLS incluidas en `supabase_setup.sql`: todos los usuarios autenticados pueden consultar perfiles, pero cada cuenta solo puede modificar su propia fila. No pongas nunca la clave `service_role` en `js/store.js`.
+
+## Generador de ejercicios
+
+La pestaña **Ejercicios** está disponible para la cuenta docente. Permite seleccionar uno o varios días de vocabulario guardados en Supabase y generar una ficha imprimible con el formato **«Traduce estas oraciones»**: primero español → japonés y después japonés → español. El solucionario es opcional y el navegador permite imprimir o guardar la ficha como PDF.
+
+El generador solo usa equivalencias de vocabulario de los días seleccionados. Puede reutilizar expresiones completas ya publicadas y algunas estructuras gramaticales básicas cuando las palabras necesarias están en el vocabulario (por ejemplo, pronombre + sustantivo). No incorpora sustantivos ni otras palabras de contenido externas; si no hay vocabulario suficiente, genera menos ejercicios. No requiere cambios en Supabase ni en `supabase_setup.sql`.
