@@ -73,11 +73,48 @@ function collectExercises(words,selectedKeys){
 function exercisePaper(items,withAnswers,selectedLabels){
   const date=new Intl.DateTimeFormat('es-ES',{dateStyle:'long'}).format(new Date());
   const safe=s=>esc(s);
-  const left=items.map((x,i)=>`<li><span>${i+1}.</span><span>${safe(x.es)}</span><i></i></li>`).join('');
-  const right=items.map((x,i)=>`<li><span>${i+1}.</span><span lang="ja">${safe(x.jp)}</span><i></i></li>`).join('');
+  const left=items.map((x,i)=>`<li><span class="exercise-number">${i+1}.</span><span class="exercise-prompt">${safe(x.es)}</span><i aria-hidden="true"></i></li>`).join('');
+  const right=items.map((x,i)=>`<li><span class="exercise-number">${i+1}.</span><span class="exercise-prompt" lang="ja">${safe(x.jp)}</span><i aria-hidden="true"></i></li>`).join('');
   const answers=withAnswers?`<section class="exercise-solutions"><h2>Solucionario</h2><h3>Español → japonés</h3><ol>${items.map(x=>`<li>${safe(x.es)} → <span lang="ja">${safe(x.jp)}</span></li>`).join('')}</ol><h3>Japonés → español</h3><ol>${items.map(x=>`<li><span lang="ja">${safe(x.jp)}</span> → ${safe(x.es)}</li>`).join('')}</ol></section>`:'';
-  return `<article class="exercise-paper"><header class="exercise-paper-head"><h1>日本語 juntos</h1><p>Ficha de traducción · ${safe(selectedLabels.join(', '))}</p><p>Nombre: ____________________________________　Fecha: ______________</p></header><h2>Traduce estas oraciones:</h2><h3>1. Español → japonés</h3><ol class="exercise-questions">${left}</ol><h3>2. Japonés → español</h3><ol class="exercise-questions">${right}</ol><p class="exercise-date">Generado el ${safe(date)}</p>${answers}</article>`;
+  return `<article class="exercise-paper"><header class="exercise-paper-head"><h1>日本語 juntos</h1><p>Ficha de traducción · ${safe(selectedLabels.join(', '))}</p><p>Nombre: ____________________________________　Fecha: ______________</p></header><h2>Traduce estas oraciones:</h2><section class="exercise-direction"><h3>1. Español → japonés</h3><ol class="exercise-questions">${left}</ol></section><section class="exercise-direction"><h3>2. Japonés → español</h3><ol class="exercise-questions">${right}</ol></section><p class="exercise-date">Generado el ${safe(date)}</p>${answers}</article>`;
 }
+function printExerciseDocument(){
+  const paper=document.querySelector('#exercise-result .exercise-paper');
+  if(!paper){toast('Primero genera una ficha.');return;}
+  const printWindow=window.open('','_blank');
+  if(!printWindow){toast('El navegador ha bloqueado la ventana de impresión. Permite las ventanas emergentes para esta página.');return;}
+  const printCss=`
+    @page{size:A4 portrait;margin:14mm 15mm}
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:#fff!important;color:#171717!important;font-family:Arial,"Yu Gothic","Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;font-size:11pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{width:100%}
+    .exercise-paper{width:100%;max-width:none;margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#171717;box-shadow:none}
+    .exercise-paper-head{position:static;display:block;margin:0 0 9mm;padding:0 0 4mm;border:0;border-bottom:1.5pt solid #222;background:#fff;color:#171717;break-inside:avoid;page-break-inside:avoid}
+    .exercise-paper-head h1{margin:0 0 2mm;font-size:19pt;line-height:1.25;color:#171717}
+    .exercise-paper-head p{margin:1.5mm 0;font-size:9.5pt;color:#333}
+    .exercise-paper>h2{margin:0 0 5mm;font-size:16pt;line-height:1.3;color:#171717}
+    .exercise-direction{margin:0 0 7mm;break-inside:auto}
+    .exercise-direction h3,.exercise-solutions h3{margin:0 0 2mm;padding:0 0 1.5mm;border-bottom:.5pt solid #aaa;font-size:12pt;color:#171717;break-after:avoid;page-break-after:avoid}
+    .exercise-questions{margin:0;padding:0;list-style:none;counter-reset:none}
+    .exercise-questions li{display:grid;grid-template-columns:8mm minmax(0,1fr);column-gap:2mm;align-items:start;min-height:25mm;margin:0;padding:3mm 0 1mm;border-bottom:.35pt solid #ddd;break-inside:avoid;page-break-inside:avoid}
+    .exercise-number{font-weight:700}
+    .exercise-prompt{overflow-wrap:anywhere;word-break:normal;font-size:11.5pt}
+    .exercise-questions li i{grid-column:2;display:block;height:11mm;margin-top:1mm;border-bottom:.5pt solid #888}
+    [lang="ja"]{font-family:"Yu Gothic","Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Meiryo",sans-serif}
+    .exercise-date{margin:7mm 0 0;text-align:right;font-size:8.5pt;color:#666}
+    .exercise-solutions{margin:0;padding:0;border:0;break-before:page;page-break-before:always}
+    .exercise-solutions h2{margin:0 0 5mm;font-size:17pt;color:#171717}
+    .exercise-solutions ol{padding-left:7mm;margin:0 0 6mm}
+    .exercise-solutions li{margin:0 0 2.5mm;padding:0 0 1.5mm;border-bottom:.3pt solid #ddd;break-inside:avoid;page-break-inside:avoid}
+    @media screen{body{max-width:210mm;margin:12mm auto;padding:12mm;box-shadow:0 1mm 8mm #0002}.exercise-paper{min-height:260mm}}
+  `;
+  printWindow.document.open();
+  printWindow.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ficha de traducción · Japonés Juntos</title><style>${printCss}</style></head><body>${paper.outerHTML}</body></html>`);
+  printWindow.document.close();
+  printWindow.focus();
+  setTimeout(()=>{try{printWindow.print();}catch(e){toast('No se pudo abrir el diálogo de impresión.');}},300);
+}
+
 start('ejercicios',async me=>{
   if(me.role!=='teacher')return `<h1>Ejercicios</h1><div class="box"><p>La generación de fichas está disponible únicamente para la cuenta docente.</p></div>`;
   const {words}=await api('words');
@@ -108,6 +145,6 @@ start('ejercicios',async me=>{
         result.scrollIntoView({behavior:'smooth',block:'start'});
       }catch(err){toast(err.message);}
     }
-    if(b.hasAttribute('data-print'))window.print();
+    if(b.hasAttribute('data-print'))printExerciseDocument();
   });
 });
